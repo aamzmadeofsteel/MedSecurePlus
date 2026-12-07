@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Inbox - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Inbox</h1>
+        <p class="subtitle">Decrypt with your private key, then verify hash and signature</p>
+    </div>
+</div>
+{% if transfers %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Document</th><th>From</th><th>Mode</th><th>Hash</th><th>Status</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transfers %}
+        <tr>
+            <td>{{ t.document_name }}<br><small>{{ t.original_filename }}</small></td>
+            <td>{{ t.sender_name }}</td>
+            <td><span class="badge badge-{{ t.transfer_mode }}">{{ t.transfer_mode }}</span></td>
+            <td class="hash-cell"><code>{{ t.file_hash[:18] }}…</code></td>
+            <td><span class="status status-{{ t.transfer_status }}">{{ t.transfer_status }}</span></td>
+            <td>
+                {% if t.transfer_status in ['delivered', 'pending'] %}
+                <form method="POST" action="{{ url_for('receive_transfer', transfer_id=t.id) }}">
+                    <button class="btn btn-sm btn-primary" type="submit">Verify</button>
+                </form>
+                {% elif t.transfer_status == 'received' %}
+                <a class="btn btn-sm" href="{{ url_for('download_received', transfer_id=t.id) }}">Download</a>
+                {% elif t.transfer_status == 'rejected' %}
+                <span class="text-danger">Rejected</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">No incoming transfers.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register - MedSecurePlus{% endblock %}
+{% block auth %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h1>Create an account</h1>
+        <p class="subtitle">A personal RSA-2048 key pair is issued at registration.</p>
+        <form method="POST" class="form">
+            <label for="full_name">Full name</label>
+            <input type="text" id="full_name" name="full_name" required>
+            <label for="department">Department</label>
+            <input type="text" id="department" name="department" required placeholder="e.g. Radiology">
+            <label for="role">Role</label>
+            <select id="role" name="role">
+                <option value="physician">Physician</option>
+                <option value="nurse" selected>Nurse</option>
+                <option value="lab_tech">Lab technician</option>
+                <option value="auditor">Auditor (read-only logs)</option>
+            </select>
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required minlength="8">
+            <label for="confirm_password">Confirm password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+            <button type="submit" class="btn btn-primary">Issue keys &amp; register</button>
+        </form>
+        <p class="auth-footer">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MedSecurePlus{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if current_user %}app-body{% else %}auth-body{% endif %}">
+    {% if current_user %}
+    <div class="stage">
+        <div class="shell">
+            <aside class="sidebar">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <div>
+                        <strong>MedSecure+</strong>
+                        <small>Clinical vault</small>
+                    </div>
+                </div>
+                <nav class="side-nav">
+                    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                        <span class="ico">▦</span> Dashboard
+                    </a>
+                    {% if can('documents') %}
+                    <a href="{{ url_for('documents') }}" class="{% if request.endpoint == 'documents' %}active{% endif %}">
+                        <span class="ico">▤</span> Documents
+                    </a>
+                    {% endif %}
+                    {% if can('inbox') %}
+                    <a href="{{ url_for('inbox') }}" class="{% if request.endpoint == 'inbox' %}active{% endif %}">
+                        <span class="ico">⇩</span> Inbox
+                    </a>
+                    {% endif %}
+                    {% if can('sent') %}
+                    <a href="{{ url_for('sent') }}" class="{% if request.endpoint == 'sent' %}active{% endif %}">
+                        <span class="ico">⇧</span> Sent
+                    </a>
+                    {% endif %}
+                    {% if can('audit') %}
+                    <a href="{{ url_for('audit_logs') }}" class="{% if request.endpoint == 'audit_logs' %}active{% endif %}">
+                        <span class="ico">☰</span> Audit chain
+                    </a>
+                    {% endif %}
+                    {% if can('analysis') %}
+                    <a href="{{ url_for('analysis') }}" class="{% if request.endpoint == 'analysis' %}active{% endif %}">
+                        <span class="ico">◈</span> Analysis
+                    </a>
+                    {% endif %}
+                    {% if can('fhir') %}
+                    <a href="{{ url_for('fhir_page') }}" class="{% if request.endpoint == 'fhir_page' %}active{% endif %}">
+                        <span class="ico">⚕</span> FHIR lab
+                    </a>
+                    {% endif %}
+                    {% if can('users') %}
+                    <a href="{{ url_for('users_admin') }}" class="{% if request.endpoint == 'users_admin' %}active{% endif %}">
+                        <span class="ico">☺</span> Users
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('keys_page') }}" class="{% if request.endpoint == 'keys_page' %}active{% endif %}">
+                        <span class="ico">⚿</span> Keys
+                    </a>
+                </nav>
+                <div class="sidebar-art">
+                    <div class="folder-illus">
+                        <span>AES + RSA</span>
+                        <small>Envelope encryption</small>
+                    </div>
+                </div>
+            </aside>
+            <section class="workspace">
+                <header class="topbar">
+                    <form class="search" action="{{ url_for('documents') if can('documents') else url_for('dashboard') }}" method="get">
+                        <input type="search" name="q" placeholder="Search clinical files..." value="{{ request.args.get('q', '') }}">
+                    </form>
+                    <div class="top-actions">
+                        {% if can('transfer') %}
+                        <a class="btn-upload" href="{{ url_for('transfer') }}">☁ Upload</a>
+                        {% endif %}
+                        <div class="who">
+                            <span class="avatar">{{ current_user.full_name[0] }}</span>
+                            <div>
+                                <strong>{{ current_user.full_name.split()[-1] }}</strong>
+                                <small>{{ current_user.role }}{% if tls_enabled %} · TLS{% endif %}</small>
+                            </div>
+                            <a class="logout" href="{{ url_for('logout') }}">Exit</a>
+                        </div>
+                    </div>
+                </header>
+                <div class="page">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    {% block content %}{% endblock %}
+                </div>
+            </section>
+        </div>
+        <div id="progress-dock" class="progress-dock hidden">
+            <h3>In Progress</h3>
+            <div id="progress-list"></div>
+        </div>
+    </div>
+    {% else %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} auth-alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block auth %}{% endblock %}
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

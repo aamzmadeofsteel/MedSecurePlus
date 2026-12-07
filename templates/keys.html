@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Keys - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Key vault</h1>
+        <p class="subtitle">Your RSA public key. The private key is wrapped with the server master key and never shown.</p>
+    </div>
+</div>
+<div class="card">
+    <p><strong>{{ current_user.full_name }}</strong> · fingerprint <code>{{ current_user.key_fingerprint }}</code></p>
+    <pre class="pem">{{ public_pem }}</pre>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medsecureplus
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: medsecureplus
+  template:
+    metadata:
+      labels:
+        app: medsecureplus
+    spec:
+      containers:
+        - name: web
+          image: medsecureplus:1.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MEDSECURE_TLS
+              value: "0"
+            - name: MEDSECURE_DEBUG
+              value: "0"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: medsecureplus
+spec:
+  selector:
+    app: medsecureplus
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP

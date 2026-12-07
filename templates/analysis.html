@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Analysis - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Security &amp; efficiency lab</h1>
+        <p class="subtitle">Classroom comparison of secure vs insecure transfers</p>
+    </div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card secure-card">
+        <h3>Secure</h3>
+        <span class="stat-value">{{ secure.count }}</span>
+        <p>Avg {{ secure.avg_time_ms|round(2) }} ms · {{ secure.avg_size_kb|round(2) }} KB</p>
+        <p>{{ secure.signed }} signature-verified receipts</p>
+    </div>
+    <div class="stat-card insecure-card">
+        <h3>Insecure lab</h3>
+        <span class="stat-value">{{ insecure.count }}</span>
+        <p>Avg {{ insecure.avg_time_ms|round(2) }} ms · {{ insecure.avg_size_kb|round(2) }} KB</p>
+    </div>
+</div>
+<div class="card">
+    <h2>Experiment checklist</h2>
+    <ol class="guide">
+        <li>Capture with Wireshark on <code>tcp.port == 5443</code> (TLS) or 5000 if TLS is disabled.</li>
+        <li>Secure send: ciphertext only; session key is RSA-wrapped.</li>
+        <li>Insecure send: document bytes may appear in HTTP payloads.</li>
+        <li>Tamper demo: receiver must reject on hash/signature failure.</li>
+        <li>Auditor account cannot send files — RBAC demo.</li>
+        <li>Run <code>pytest</code> and <code>bandit -r .</code> for automated security evaluation.</li>
+    </ol>
+</div>
+<h2>Recent metrics</h2>
+{% if recent %}
+<table class="data-table">
+    <thead><tr><th>Mode</th><th>KB</th><th>ms</th><th>Status</th><th>Signed</th></tr></thead>
+    <tbody>
+        {% for r in recent %}
+        <tr>
+            <td><span class="badge badge-{{ r.transfer_mode }}">{{ r.transfer_mode }}</span></td>
+            <td>{{ (r.file_size / 1024)|round(2) }}</td>
+            <td>{{ r.transfer_time_ms|round(2) }}</td>
+            <td>{{ r.transfer_status }}</td>
+            <td>{{ r.signature_valid }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">Perform transfers to populate metrics.</div>
+{% endif %}
+{% endblock %}

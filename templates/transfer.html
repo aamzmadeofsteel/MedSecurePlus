@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Upload - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Upload &amp; transfer</h1>
+        <p class="subtitle">Hashed, signed, then encrypted to the recipient public key</p>
+    </div>
+</div>
+<form method="POST" enctype="multipart/form-data" class="form transfer-form" id="upload-form">
+    <label for="document_name">Document name</label>
+    <input type="text" id="document_name" name="document_name" required placeholder="e.g. Lab Results - Patient SIM-1042">
+    <label for="receiver_id">Recipient</label>
+    <select id="receiver_id" name="receiver_id" required>
+        <option value="">Select recipient…</option>
+        {% for r in recipients %}
+        <option value="{{ r.id }}">{{ r.full_name }} · {{ r.role }} · {{ r.department }}</option>
+        {% endfor %}
+    </select>
+    <label for="document">Clinical file</label>
+    <input type="file" id="document" name="document" required accept=".pdf,.txt,.doc,.docx,.png,.jpg,.jpeg,.json,.xml">
+    <fieldset class="mode-fieldset">
+        <legend>Transfer mode</legend>
+        <label class="radio-label">
+            <input type="radio" name="transfer_mode" value="secure" checked>
+            <span><strong>Secure</strong> — envelope encryption + RSA-PSS signature + FHIR DocumentReference</span>
+        </label>
+        <label class="radio-label">
+            <input type="radio" name="transfer_mode" value="insecure">
+            <span><strong>Lab comparison</strong> — plaintext for Wireshark only</span>
+        </label>
+    </fieldset>
+    <p class="hint">Max 10 MB. Allowed: PDF, TXT, DOC, images, JSON, XML.</p>
+    <button type="submit" class="btn btn-primary">Send securely</button>
+</form>
+{% endblock %}

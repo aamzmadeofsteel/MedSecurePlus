@@ -1,0 +1,22 @@
+MEDSECURE SAMPLE DIAGNOSTIC REPORT
+===================================
+Document Type: Simulated X-Ray Report
+Patient ID: SIM-3156 (Fictional)
+Exam Date: 2026-03-10
+
+FINDINGS
+--------
+Chest X-Ray (PA View):
+- Lungs: Clear bilaterally, no infiltrates
+- Heart: Normal size and contour
+- Mediastinum: Unremarkable
+- Bones: No acute osseous abnormality
+
+IMPRESSION
+----------
+Normal chest radiograph. No acute cardiopulmonary disease.
+
+Radiologist: Dr. Alice Smith
+Report Status: Final (Simulated)
+
+NOTE: Fictional patient data for MedSecure cybersecurity project.

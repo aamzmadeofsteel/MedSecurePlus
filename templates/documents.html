@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Documents - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Documents</h1>
+        <p class="subtitle">Total: {{ total_label }} · verified vault only</p>
+    </div>
+    <div class="toolbar">
+        <span class="muted">Name ↑</span>
+        <a class="icon-btn {% if view != 'grid' %}on{% endif %}" href="{{ url_for('documents', view='list', category=category, q=search) }}">☰</a>
+        <a class="icon-btn {% if view == 'grid' %}on{% endif %}" href="{{ url_for('documents', view='grid', category=category, q=search) }}">▦</a>
+    </div>
+</div>
+<div class="chips">
+    <a class="chip {% if category == 'all' %}on{% endif %}" href="{{ url_for('documents', category='all') }}">All</a>
+    <a class="chip {% if category == 'documents' %}on{% endif %}" href="{{ url_for('documents', category='documents') }}">Reports</a>
+    <a class="chip {% if category == 'images' %}on{% endif %}" href="{{ url_for('documents', category='images') }}">Images</a>
+    <a class="chip {% if category == 'others' %}on{% endif %}" href="{{ url_for('documents', category='others') }}">Others</a>
+</div>
+{% if items %}
+    {% if view == 'grid' %}
+    <div class="file-grid">
+        {% for t in items %}
+        <article class="file-card">
+            <div class="file-card-top">
+                <div class="file-icon {{ t.category }}">{{ t.original_filename.split('.')[-1][:3] }}</div>
+                <span class="kebab">···</span>
+            </div>
+            <h3>{{ t.document_name }}</h3>
+            <p class="file-meta">{{ (t.file_size / 1024)|round(1) }} KB · {{ t.created_at[:16].replace('T', ' ') }}</p>
+            <p class="file-from">From {{ t.sender_name }}</p>
+            <a class="link" href="{{ url_for('download_received', transfer_id=t.id) }}">Download</a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <table class="data-table">
+        <thead><tr><th>Document</th><th>From</th><th>Size</th><th>Signed</th><th></th></tr></thead>
+        <tbody>
+        {% for t in items %}
+        <tr>
+            <td>{{ t.document_name }}<br><small>{{ t.original_filename }}</small></td>
+            <td>{{ t.sender_name }}</td>
+            <td>{{ (t.file_size / 1024)|round(1) }} KB</td>
+            <td>{% if t.signature_valid %}Valid{% else %}—{% endif %}</td>
+            <td><a class="btn btn-sm" href="{{ url_for('download_received', transfer_id=t.id) }}">Download</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+{% else %}
+<div class="empty-state">No verified documents yet. Receive a transfer to populate the vault.</div>
+{% endif %}
+{% endblock %}

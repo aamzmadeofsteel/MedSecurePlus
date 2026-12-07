@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Welcome, {{ current_user.full_name }} · {{ current_user.department }}</p>
+    </div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card"><span class="stat-value">{{ inbox_count }}</span><span class="stat-label">Inbox</span></div>
+    <div class="stat-card"><span class="stat-value">{{ pending_count }}</span><span class="stat-label">Awaiting verify</span></div>
+    <div class="stat-card"><span class="stat-value">{{ sent_count }}</span><span class="stat-label">Sent</span></div>
+    <div class="stat-card"><span class="stat-value">{{ storage_kb|round(1) }}</span><span class="stat-label">KB in vault</span></div>
+</div>
+<div class="card-grid">
+    {% if can('transfer') %}
+    <div class="card">
+        <h2>New secure transfer</h2>
+        <p>AES-256-GCM session key wrapped with the recipient RSA public key and signed by you.</p>
+        <a href="{{ url_for('transfer') }}" class="btn btn-primary">Upload document</a>
+    </div>
+    {% endif %}
+    {% if can('documents') %}
+    <div class="card">
+        <h2>Clinical vault</h2>
+        <p>{{ doc_count }} verified files are stored after signature and hash checks.</p>
+        <a href="{{ url_for('documents') }}" class="btn btn-ghost">Open documents</a>
+    </div>
+    {% endif %}
+    {% if can('fhir') %}
+    <div class="card">
+        <h2>HL7 FHIR lab</h2>
+        <p>DocumentReference resources are created for each secure send.</p>
+        <a href="{{ url_for('fhir_page') }}" class="btn btn-ghost">Open FHIR sandbox</a>
+    </div>
+    {% endif %}
+</div>
+<div class="split">
+    <div class="card">
+        <h2>Security controls in this build</h2>
+        <ul class="feature-list">
+            <li><strong>Key management:</strong> per-user RSA keys, AES wrapping of private keys, no hardcoded demo AES key</li>
+            <li><strong>TLS:</strong> HTTPS with a generated academic certificate</li>
+            <li><strong>RBAC:</strong> admin, physician, nurse, lab tech, auditor</li>
+            <li><strong>Signatures:</strong> RSA-PSS over SHA-256 of the original file</li>
+            <li><strong>Audit chain:</strong> HMAC-linked log entries, tamper-evident</li>
+            <li><strong>FHIR:</strong> Patient, Practitioner, DocumentReference sandbox</li>
+        </ul>
+    </div>
+    {% if chain %}
+    <div class="card">
+        <h2>Audit chain health</h2>
+        <p class="chain-pill {% if chain.intact %}ok{% else %}bad{% endif %}">
+            {% if chain.intact %}Intact · {{ chain.count }} entries{% else %}Broken at #{{ chain.broken_at }}{% endif %}
+        </p>
+        <p class="mono">tip {{ chain.tip[:20] }}…</p>
+        <a href="{{ url_for('audit_logs') }}" class="btn btn-ghost">Inspect logs</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

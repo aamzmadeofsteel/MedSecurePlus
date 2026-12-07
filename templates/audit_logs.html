@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Audit chain - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Protected audit log</h1>
+        <p class="subtitle">Each row HMACs the previous hash. Rewriting history breaks the chain.</p>
+    </div>
+    <div class="chain-pill {% if chain.intact %}ok{% else %}bad{% endif %}">
+        {% if chain.intact %}Chain intact · {{ chain.count }}{% else %}Broken at #{{ chain.broken_at }}{% endif %}
+    </div>
+</div>
+<table class="data-table">
+    <thead>
+        <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP</th><th>Status</th><th>Entry HMAC</th></tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at[:19] }}</td>
+            <td>{{ log.username or 'anonymous' }}</td>
+            <td><code>{{ log.action }}</code></td>
+            <td>{{ log.details }}</td>
+            <td>{{ log.ip_address }}</td>
+            <td><span class="status status-{{ log.status }}">{{ log.status }}</span></td>
+            <td class="hash-cell"><code>{{ log.entry_hash[:16] }}…</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No audit entries yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

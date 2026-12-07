@@ -1,0 +1,20 @@
+MEDSECURE SAMPLE MEDICAL DOCUMENT
+==================================
+Document Type: Simulated Laboratory Report
+Patient ID: SIM-1042 (Fictional)
+Date: 2026-01-15
+
+TEST RESULTS
+------------
+Hemoglobin: 14.2 g/dL (Normal: 12.0-16.0)
+WBC Count: 7,500 /uL (Normal: 4,500-11,000)
+Platelet Count: 250,000 /uL (Normal: 150,000-400,000)
+Glucose (Fasting): 95 mg/dL (Normal: 70-100)
+
+NOTES
+-----
+This is a simulated document for MedSecure prototype testing.
+No real patient information is contained in this file.
+
+Prepared by: Dr. Alice Smith, Radiology Department
+Verified by: Lab System (Simulated)

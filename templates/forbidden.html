@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Forbidden{% endblock %}
+{% block content %}
+<div class="empty-state">
+    <h1>Access denied</h1>
+    <p>Role <strong>{{ current_user.role if current_user else 'anonymous' }}</strong> cannot open this resource. This is the RBAC demonstration.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Sent - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Sent</h1>
+        <p class="subtitle">Outbound transfers and classroom tamper demo</p>
+    </div>
+</div>
+{% if transfers %}
+<table class="data-table">
+    <thead>
+        <tr><th>Document</th><th>To</th><th>Mode</th><th>ms</th><th>Status</th><th>Integrity</th><th>Signature</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for t in transfers %}
+        <tr>
+            <td>{{ t.document_name }}</td>
+            <td>{{ t.receiver_name }}</td>
+            <td><span class="badge badge-{{ t.transfer_mode }}">{{ t.transfer_mode }}</span></td>
+            <td>{{ t.transfer_time_ms|round(2) if t.transfer_time_ms else '—' }}</td>
+            <td><span class="status status-{{ t.transfer_status }}">{{ t.transfer_status }}</span></td>
+            <td>
+                {% if t.integrity_verified == 1 %}Verified
+                {% elif t.integrity_verified == 0 %}Failed
+                {% else %}Pending{% endif %}
+            </td>
+            <td>
+                {% if t.signature_valid == 1 %}Valid
+                {% elif t.signature_valid == 0 %}Invalid
+                {% else %}Pending{% endif %}
+            </td>
+            <td>
+                {% if t.transfer_status == 'delivered' %}
+                <form method="POST" action="{{ url_for('demo_tamper', transfer_id=t.id) }}" onsubmit="return confirm('Simulate tampering?');">
+                    <button class="btn btn-sm btn-warning" type="submit">Tamper</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">No sent transfers yet.</div>
+{% endif %}
+{% endblock %}

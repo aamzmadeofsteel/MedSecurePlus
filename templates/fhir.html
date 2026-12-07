@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}FHIR lab - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>HL7 FHIR R4 sandbox</h1>
+        <p class="subtitle">Academic interoperability layer — simulated PHI only</p>
+    </div>
+</div>
+<div class="card">
+    <p>Capability: <code>GET /api/fhir/metadata</code> · Search: <code>/api/fhir/Patient</code>, <code>/DocumentReference</code>, <code>/Practitioner</code></p>
+</div>
+{% for rtype, rows in grouped.items() %}
+<h2>{{ rtype }}</h2>
+{% if rows %}
+<div class="file-grid">
+    {% for row in rows %}
+    <article class="file-card">
+        <div class="file-card-top">
+            <div class="file-icon others">{{ rtype[:3] }}</div>
+        </div>
+        <h3>{{ row.resource_id }}</h3>
+        <p class="file-meta">{{ row.created_at[:19] }}</p>
+        <a class="link" href="{{ url_for('fhir_read', resource_type=row.resource_type, resource_id=row.resource_id) }}">JSON</a>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="muted">None yet.</p>
+{% endif %}
+{% endfor %}
+{% endblock %}

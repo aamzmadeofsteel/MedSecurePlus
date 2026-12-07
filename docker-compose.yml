@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    environment:
+      MEDSECURE_TLS: "0"
+      MEDSECURE_DEBUG: "0"
+      MEDSECURE_PORT: "8000"
+    volumes:
+      - plus-data:/app/keys
+      - plus-uploads:/app/uploads
+      - plus-received:/app/received
+    expose:
+      - "8000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "5443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+
+volumes:
+  plus-data:
+  plus-uploads:
+  plus-received:

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Users - MedSecurePlus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Role administration</h1>
+        <p class="subtitle">Least-privilege mapping for the classroom deployment</p>
+    </div>
+</div>
+<table class="data-table">
+    <thead><tr><th>User</th><th>Department</th><th>Key</th><th>Role</th></tr></thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.full_name }}<br><small>@{{ u.username }}</small></td>
+            <td>{{ u.department }}</td>
+            <td><code>{{ u.key_fingerprint }}</code></td>
+            <td>
+                <form method="POST" class="inline-form">
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                    <select name="role">
+                        {% for role in roles %}
+                        <option value="{{ role }}" {% if u.role == role %}selected{% endif %}>{{ role }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

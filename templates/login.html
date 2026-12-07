@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login - MedSecurePlus{% endblock %}
+{% block auth %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="brand brand-center">
+            <span class="brand-mark"></span>
+            <div>
+                <strong>MedSecure+</strong>
+                <small>Secure clinical file transfer</small>
+            </div>
+        </div>
+        <h1>Welcome back</h1>
+        <p class="subtitle">Authorized healthcare personnel only. Sessions use HTTPS when TLS is enabled.</p>
+        <form method="POST" class="form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autofocus>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit" class="btn btn-primary">Sign in securely</button>
+        </form>
+        <p class="auth-footer">No account? <a href="{{ url_for('register') }}">Register</a></p>
+        <div class="demo-box">
+            <strong>Classroom accounts</strong>
+            <p>admin / dr.smith / nurse.jones / auditor.lee / lab.chen</p>
+            <p>Password: <code>password123</code></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

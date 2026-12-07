@@ -1,0 +1,23 @@
+MEDSECURE SAMPLE PRESCRIPTION
+=============================
+Document Type: Simulated Prescription
+Patient ID: SIM-2087 (Fictional)
+Date: 2026-02-03
+
+PRESCRIPTION DETAILS
+--------------------
+Medication: Amoxicillin 500mg
+Dosage: One capsule every 8 hours
+Duration: 7 days
+Quantity: 21 capsules
+
+Patient Instructions:
+- Take with food
+- Complete full course even if symptoms improve
+- Report allergic reactions immediately
+
+Prescriber: Dr. Alice Smith
+Department: Radiology (Demo Account)
+License: SIM-LIC-001
+
+DISCLAIMER: This is simulated data for academic project demonstration only.
