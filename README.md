@@ -2,46 +2,63 @@
 
 **An academic prototype for secure medical document transfer and interoperability demonstrations.**
 
-MedSecurePlus is a Flask application that models how clinical documents can be transferred between role-based users. It demonstrates encryption, integrity checks, digital signatures, audit logging, and a small HL7 FHIR R4 sandbox using simulated data.
+MedSecurePlus is a Flask application that demonstrates how clinical documents can be transferred between role-based users. It combines file encryption, integrity checks, digital signatures, audit logging, and a simulated HL7 FHIR R4 sandbox.
 
-> **Academic prototype only.** This project is not a clinical system and is not HIPAA-certified or approved for real patient information. Use synthetic data only.
+> **Academic prototype only.** This is not a clinical system, is not HIPAA-certified, and is not approved for real patient information. Use synthetic data only.
 
-## What it demonstrates
+## Screenshots
 
-- **User accounts and role-based access:** Admin, physician, nurse, lab technician, and auditor roles have different permissions.
-- **Protected document transfer:** In secure mode, a random AES-256-GCM session key encrypts each file; RSA-OAEP wraps that key for the recipient.
-- **Integrity and sender verification:** SHA-256 hashes detect file changes, and RSA-PSS signatures can be verified when a recipient receives a document.
-- **Audit trail:** Application events are recorded in an HMAC-linked audit chain, with a page to inspect chain health.
-- **FHIR interoperability lab:** A local R4-style sandbox stores simulated Patient, Practitioner, and DocumentReference resources and exposes `/api/fhir/*` routes.
-- **Learning and deployment examples:** Automated tests, a Bandit security scan, Docker Compose, nginx TLS termination, and a Kubernetes deployment manifest are included.
+### Dashboard
 
-The application also includes an **insecure transfer comparison mode** for classroom network-analysis demonstrations. It sends the file without encryption and must only be used with synthetic sample files in a controlled local lab.
+![MedSecurePlus dashboard](images/dashboard1.png)
 
-## How a secure transfer works
+### Document inbox
 
-1. A signed-in user selects a recipient and a document.
-2. The application hashes and signs the document, then encrypts it with a fresh AES-GCM session key.
-3. The recipient's public key encrypts (wraps) the session key.
-4. The recipient uses their private key to unwrap the session key, decrypts the file, and the application checks integrity and signature status.
-5. Transfer and security events are recorded in the audit log; secure transfers can create a FHIR DocumentReference in the local sandbox.
+![MedSecurePlus inbox](images/inbox.png)
+
+### Audit chain
+
+![MedSecurePlus audit chain](images/auditchain.png)
+
+### Security analysis
+
+![MedSecurePlus analysis page](images/analysis.png)
+
+### Network traffic comparison
+
+![Wireshark traffic comparison for the academic lab](images/wireshark.png)
+
+## Features
+
+- **Role-based access:** Admin, physician, nurse, lab technician, and auditor roles have different permissions.
+- **Encrypted transfers:** AES-256-GCM encrypts each file with a fresh session key; RSA-OAEP wraps the key for the recipient.
+- **Integrity and signatures:** SHA-256 hashes help detect file changes, while RSA-PSS signatures support sender verification.
+- **Tamper-evident audit trail:** Events are linked with an HMAC hash chain, with chain health available in the application.
+- **FHIR sandbox:** A local R4-style lab stores simulated Patient, Practitioner, and DocumentReference resources and provides `/api/fhir/*` routes.
+- **Learning and deployment examples:** Pytest tests, a Bandit scan, Docker Compose, nginx TLS configuration, and a Kubernetes example manifest.
+- **Transfer comparison mode:** An intentionally insecure mode supports classroom network-analysis comparisons. Use synthetic files in a controlled local lab only.
+
+## How secure transfer works
+
+1. A signed-in user selects a recipient and document.
+2. The app hashes and signs the document, then encrypts it with a random AES-GCM session key.
+3. The recipient's public key wraps the session key using RSA-OAEP.
+4. The recipient's private key unwraps the session key. The app decrypts the file and checks integrity and signature status.
+5. Transfer and security events are recorded in the audit log. A secure transfer can also create a FHIR DocumentReference in the local sandbox.
 
 ## Technology
 
-- Python and Flask
-- SQLite
-- `cryptography` for AES-GCM and RSA operations
-- Pytest for automated tests; Bandit for static security checks
-- Gunicorn, Docker Compose, nginx, and example Kubernetes YAML for deployment demonstrations
+Python · Flask · SQLite · `cryptography` · Pytest · Bandit · Gunicorn · Docker Compose · nginx
 
 ## Requirements
 
-- Python 3.10 or newer (the Docker image uses Python 3.12)
+- Python 3.10 or newer (the included Docker image uses Python 3.12)
 - Git
-- Optional: Docker Desktop for the containerized demonstration
+- Optional: Docker Desktop for the container demonstration
 
 ## Run locally on Windows
 
-Open PowerShell in the cloned project folder:
+In PowerShell:
 
 ```powershell
 git clone https://github.com/aamzmadeofsteel/MedSecurePlus.git
@@ -52,7 +69,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-By default, the app uses HTTPS at **https://127.0.0.1:5443** with a self-signed certificate. Your browser will show a certificate warning because this certificate is for local academic use.
+By default, the app starts at **https://127.0.0.1:5443** with a self-signed certificate for local use. Your browser may show a certificate warning.
 
 For HTTP-only local testing, stop the app and run:
 
@@ -66,18 +83,16 @@ Then visit **http://127.0.0.1:5000**. Do not expose this mode to a public networ
 
 ## Configuration
 
-The application reads these optional environment variables:
-
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `MEDSECURE_SECRET_KEY` | Flask session secret | Generated locally under `keys/` if unset |
 | `MEDSECURE_DB` | SQLite database path | `medsecureplus.db` in the project folder |
-| `MEDSECURE_TLS` | Enable Flask HTTPS (`0` disables it) | Enabled |
+| `MEDSECURE_TLS` | Disable Flask HTTPS when set to `0` | Enabled |
 | `MEDSECURE_PORT` | Application port | `5443` |
 | `MEDSECURE_HOST` | Bind address | `0.0.0.0` |
-| `MEDSECURE_DEBUG` | Flask debug setting (`0` disables it) | Enabled in local configuration |
+| `MEDSECURE_DEBUG` | Flask debug setting | Enabled in local configuration |
 
-Keep secret values in your local environment, never in source control. Before any deployment, configure secrets explicitly and turn debug mode off.
+Keep secret values out of source control. Before deployment, configure secrets explicitly and disable debug mode.
 
 ## Tests and security scan
 
@@ -88,15 +103,15 @@ bandit -r . -x .\venv,.\tests
 
 ## Docker demonstration
 
-The Compose setup runs the Flask app behind nginx and maps HTTPS to port 5443:
+Docker Compose runs the Flask app behind nginx and maps HTTPS to port 5443:
 
 ```powershell
 docker compose up --build
 ```
 
-Open **https://127.0.0.1:5443**. The supplied certificate is self-signed and intended for local demonstration. The `k8s/deployment.yaml` file is an example manifest, not a production-ready deployment configuration.
+Open **https://127.0.0.1:5443**. The certificate is self-signed and intended for local demonstration. `k8s/deployment.yaml` is an example, not a production-ready deployment configuration.
 
-## Project layout
+## Project structure
 
 ```text
 MedSecurePlus/
@@ -105,7 +120,8 @@ MedSecurePlus/
 ├── crypto_utils.py        # Encryption, hashing, signatures, verification
 ├── key_manager.py         # User and application key handling
 ├── database.py            # SQLite schema and persistence
-├── fhir_lab.py            # Simulated FHIR R4 resources and routes support
+├── fhir_lab.py            # Simulated FHIR resources and lab support
+├── images/                # README screenshots
 ├── templates/             # HTML pages
 ├── static/                # CSS and JavaScript
 ├── sample_documents/      # Synthetic demonstration documents
@@ -116,13 +132,20 @@ MedSecurePlus/
 └── docker-compose.yml     # Local multi-container demonstration
 ```
 
-## Data and security notes
+## Safety and scope
 
 - Use only synthetic or de-identified documents. Do not upload real patient records, personal documents, or confidential information.
-- The insecure transfer mode intentionally bypasses encryption for comparison exercises; never use it for sensitive data.
-- Local keys, certificates, databases, uploads, and received files are runtime data and should not be committed to Git.
-- The demo setup, self-signed certificate, sample accounts, and deployment examples are for education. They do not establish production security or regulatory compliance.
+- The insecure transfer mode intentionally bypasses encryption and is only for controlled comparison exercises.
+- Keep runtime data such as keys, certificates, databases, uploads, and received files out of Git.
+- Demo configuration and deployment examples are educational; they do not establish production security or regulatory compliance.
 
+## Author
+
+**Mohammed Aamir Siraj**  
+B.Tech Information Technology (SCE), Manipal Institute of Technology
+
+- GitHub: [aamzmadeofsteel](https://github.com/aamzmadeofsteel)
+- LinkedIn: [Mohammed Aamir S.](https://www.linkedin.com/in/mohammed-aamir-s-452373275/)
 ## License
 
 No license is currently specified. Unless a license is added, standard copyright applies and reuse is not automatically permitted.
